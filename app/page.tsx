@@ -1,69 +1,147 @@
+import { supabase } from "@/lib/supabase";
+import { Product, Category, Banner } from "@/types";
+import HeroBanner from "@/components/HeroBanner";
+import ProductCatalogue from "@/components/ProductCatalogue";
 import Image from "next/image";
+import Link from "next/link";
 
-export default function Home() {
+async function getHomeData(): Promise<{
+  products: Product[];
+  categories: Category[];
+  banners: Banner[];
+}> {
+  try {
+    const [productsRes, categoriesRes, bannersRes] = await Promise.all([
+      supabase
+        .from("products")
+        .select("*, categories(id, name, slug), product_images(id, image_url, is_primary, sort_order)")
+        .order("created_at", { ascending: false }),
+      supabase
+        .from("categories")
+        .select("id, name, slug")
+        .order("name", { ascending: true }),
+      supabase
+        .from("banners")
+        .select("id, title, media_url, media_type, target_url, is_active, display_order")
+        .eq("is_active", true)
+        .order("display_order", { ascending: true }),
+    ]);
+
+    return {
+      products: (productsRes.data as unknown as Product[]) || [],
+      categories: (categoriesRes.data as unknown as Category[]) || [],
+      banners: (bannersRes.data as unknown as Banner[]) || [],
+    };
+  } catch (error) {
+    console.error("Error fetching homepage data:", error);
+    return {
+      products: [],
+      categories: [],
+      banners: [],
+    };
+  }
+}
+
+export default async function HomePage() {
+  const { products, categories, banners } = await getHomeData();
+
+  // Find representative editorial photography from products if banners are absent
+  const spotlightProduct = products.find((p) => p.product_images && p.product_images.length > 0);
+  const spotlightImage = spotlightProduct?.product_images?.[0]?.image_url;
+
+  // Secondary promo product for the 50/50 lower prices box
+  const promoProduct =
+    products.find(
+      (p) => p.id !== spotlightProduct?.id && p.product_images && p.product_images.length > 0
+    ) || spotlightProduct;
+  const promoImage = promoProduct?.product_images?.[0]?.image_url;
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+    <div className="w-full pb-20">
+      {/* 1. Hero Section: Dynamic Banners or Architectural Fallback Hero */}
+      {banners.length > 0 ? (
+        <section className="w-full">
+          <HeroBanner initialBanners={banners} />
+        </section>
+      ) : (
+        /* Bolder Architectural Editorial Hero */
+        <section className="w-full border-b border-smoke">
+          <div className="grid grid-cols-1 lg:grid-cols-12 min-h-[460px] lg:min-h-[580px]">
+            {/* Left Column: Visual Stage with Real Product Imagery */}
+            <div className="lg:col-span-7 relative bg-stone overflow-hidden aspect-[4/3] lg:aspect-auto border-b lg:border-b-0 lg:border-r border-smoke">
+              {spotlightImage ? (
+                <Image
+                  src={spotlightImage}
+                  alt={spotlightProduct?.name || "EQUALS Signature Silhouette"}
+                  fill
+                  priority
+                  sizes="(max-width: 1024px) 100vw, 60vw"
+                  className="object-cover"
+                />
+              ) : (
+                <div className="absolute inset-0 flex items-center justify-center p-8 text-center bg-stone">
+                  <span className="font-sans text-[28px] md:text-[44px] font-bold text-carbon/20 uppercase tracking-[0.25em] select-none">
+                    EQUALS
+                  </span>
+                </div>
+              )}
+            </div>
+
+            {/* Right Column: Confident Editorial Typographic Panel */}
+            <div className="lg:col-span-5 p-8 md:p-14 flex flex-col justify-between bg-paper">
+              <div>
+                <h1 className="font-sans text-[30px] md:text-[42px] font-bold text-carbon leading-[1.15] tracking-[-0.5px] mb-6">
+                  Silhouettes Distilled to Pure Restraint
+                </h1>
+                <p className="text-[13px] text-graphite leading-relaxed max-w-[380px] font-regular">
+                  Essential contemporary apparel designed with architectural clarity. Unencumbered by excess, made for everyday movement and focus.
+                </p>
+              </div>
+
+              {/* Direct Architectural Category Portal */}
+              <div className="mt-10 pt-8 border-t border-smoke">
+                <nav className="space-y-4">
+                  <Link
+                    href="/#catalogue"
+                    className="flex items-center justify-between text-[13px] font-regular text-carbon uppercase tracking-wider py-1 border-b border-transparent hover:border-carbon transition-colors group"
+                  >
+                    <span>Explore Complete Drops</span>
+                    <span className="text-graphite group-hover:text-carbon transition-transform group-hover:translate-x-1">
+                      →
+                    </span>
+                  </Link>
+                  {categories.slice(0, 3).map((cat, idx) => (
+                    <Link
+                      key={cat.id}
+                      href="/#catalogue"
+                      className="flex items-center justify-between text-[13px] font-regular text-graphite uppercase tracking-wider py-1 hover:text-carbon transition-colors"
+                    >
+                      <span>
+                        0{idx + 1} / {cat.name}
+                      </span>
+                      <span>↗</span>
+                    </Link>
+                  ))}
+                </nav>
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* 2. Amplified Editorial Statement Strip */}
+      <section className="py-[64px] md:py-[88px] px-6 text-center max-w-[880px] mx-auto">
+        <blockquote className="font-sans text-[20px] md:text-[28px] font-normal text-carbon leading-[1.4] tracking-[-0.2px]">
+          &ldquo;The interface is the frame, never the picture. Every texture, tone, and visual weight belongs entirely to the garments.&rdquo;
+        </blockquote>
+      </section>
+
+      {/* 3. Main Product Catalogue (Search, Filter, Distilled Grid, Pagination) */}
+      <ProductCatalogue
+        products={products}
+        categories={categories}
+        promoImageUrl={promoImage}
+      />
     </div>
   );
 }
