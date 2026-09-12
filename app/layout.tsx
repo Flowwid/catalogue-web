@@ -60,9 +60,9 @@ export default function RootLayout({
         <link rel="icon" href="/2-blue.png?v=2" type="image/png" sizes="any" />
         <link rel="apple-touch-icon" href="/2-blue.png?v=2" />
       </head>
-      <body className="bg-paper text-carbon antialiased min-h-screen flex flex-col selection:bg-carbon selection:text-paper">
+      <body className="m-0 bg-paper text-carbon antialiased min-h-screen flex flex-col selection:bg-carbon selection:text-paper">
         {/* Announcement Bar */}
-        <div className="w-full bg-stone py-[8px] text-center text-[13px] text-carbon font-regular tracking-wide border-b border-smoke">
+        <div className="w-screen bg-stone text-center text-[13px] text-carbon font-regular tracking-wide border-b border-smoke px-0">
           Official Brand Catalogue · Seamless Ordering via Shopee, Tokopedia & WhatsApp
         </div>
 

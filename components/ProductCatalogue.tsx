@@ -91,7 +91,7 @@ export default function ProductCatalogue({
     <section className="w-full mt-[48px] md:mt-[72px]" id="catalogue">
 
       {/* Filter and Search Bar Row */}
-      <div className="flex items-center justify-between gap-2 md:gap-4 pb-4 border-b border-smoke">
+      <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 pb-4 border-b border-smoke">
         {/* Category Filter Tabs */}
         <div className="flex items-center gap-6 overflow-x-auto no-scrollbar py-1">
           <button
@@ -122,7 +122,7 @@ export default function ProductCatalogue({
         </div>
 
         {/* Minimal Underline Search Input */}
-        <div className="w-[150px] flex-shrink-0 md:ml-4 md:mt-0 order-last md:order-none self-end">
+        <div className="w-full md:w-[120px] md:ml-4 md:mt-0 order-last md:order-none">
           <div className="flex items-center border-b border-ash-gray focus-within:border-carbon transition-colors pb-1.5 pt-0.5">
             <svg
               width="14"

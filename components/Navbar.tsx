@@ -13,7 +13,7 @@ export default function Navbar() {
     }
   };
   return (
-    <header className="w-full bg-paper border-b border-smoke/60 sticky top-0 z-40">
+    <header className="w-full bg-paper shadow-md sticky top-0 z-40">
       <div className="mx-auto flex h-[64px] max-w-[1280px] items-center justify-between px-4 sm:px-6 lg:px-8">
         {/* Left Zone: Category Links */}
         <nav className="flex-1 hidden md:flex items-center gap-[24px] text-[13px] font-regular text-carbon">

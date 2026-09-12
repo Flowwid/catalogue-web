@@ -66,9 +66,9 @@ export default async function HomePage() {
       ) : (
         /* Bolder Architectural Editorial Hero */
         <section className="w-full border-b border-smoke">
-          <div className="grid grid-cols-1 lg:grid-cols-12 min-h-[460px] lg:min-h-[580px]">
+          <div className="grid grid-cols-1 lg:grid-cols-12 min-h-[560px] lg:min-h-[580px]">
             {/* Left Column: Visual Stage with Real Product Imagery */}
-            <div className="lg:col-span-7 relative bg-stone overflow-hidden aspect-[4/3] lg:aspect-auto border-b lg:border-b-0 lg:border-r border-smoke">
+            <div className="lg:col-span-7 relative bg-stone overflow-hidden aspect-[2/3] lg:aspect-auto border-b lg:border-b-0 lg:border-r border-smoke">
               {spotlightImage ? (
                 <Image
                   src={spotlightImage}
