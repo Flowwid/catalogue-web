@@ -5,6 +5,8 @@ import ProductCatalogue from "@/components/ProductCatalogue";
 import Image from "next/image";
 import Link from "next/link";
 
+export const dynamic = "force-dynamic";
+
 async function getHomeData(): Promise<{
   products: Product[];
   categories: Category[];
