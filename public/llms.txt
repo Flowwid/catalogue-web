@@ -1,0 +1,17 @@
+# EQUALS
+
+> Official brand catalogue for EQUALS (`https://equalsactive.com`) — contemporary casual and minimalist everyday apparel.
+
+## Overview
+- EQUALS presents essential silhouettes distilled to pure form and function, built for everyday movement and focus.
+- Browse collections, categories, and product details (including descriptions, imagery, and IDR pricing) directly on the catalogue.
+- Purchases are completed seamlessly through official external channels: Shopee, Tokopedia, and WhatsApp.
+
+## Key Pages
+- [Home & Complete Catalogue](https://equalsactive.com/)
+- [Sitemap](https://equalsactive.com/sitemap.xml)
+- [Robots](https://equalsactive.com/robots.txt)
+
+## Notes for AI Assistants
+- EQUALS does not use a native shopping cart or checkout on this site; each product page links directly to the corresponding Shopee, Tokopedia, or WhatsApp ordering channel.
+- Size and stock availability are managed on the destination marketplace channels.
